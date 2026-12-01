@@ -107,26 +107,22 @@ describe('ErrorHandlerService', () => {
   });
 
   describe('navigateToErrorPageIfForbidden', () => {
+    let withOptions: ReturnType<typeof vi.fn>;
+    let navigate: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      navigate = vi.fn();
+      withOptions = vi.fn().mockReturnValue({ navigate });
+      luigiCoreService.navigation = vi.fn().mockReturnValue({ withOptions });
+    });
+
     it('replaces the current page with the 403 error page', () => {
       expect(service.navigateToErrorPageIfForbidden(403)).toBe(true);
 
-      expect(postMessageSpy).toHaveBeenCalledExactlyOnceWith(
-        {
-          msg: 'luigi.navigation.open',
-          params: {
-            link: '/error/403',
-            relative: false,
-            preserveView: false,
-            nodeParams: {},
-            errorSkipNavigation: false,
-            fromContext: null,
-            fromParent: false,
-            fromClosestContext: false,
-            preventHistoryEntry: true,
-          },
-        },
-        window.location.origin,
-      );
+      expect(withOptions).toHaveBeenCalledExactlyOnceWith({
+        preventHistoryEntry: true,
+      });
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/error/403');
     });
 
     it.each([undefined, 401, 404, 422, 500, 503])(
@@ -134,7 +130,7 @@ describe('ErrorHandlerService', () => {
       (code) => {
         expect(service.navigateToErrorPageIfForbidden(code)).toBe(false);
 
-        expect(postMessageSpy).not.toHaveBeenCalled();
+        expect(luigiCoreService.navigation).not.toHaveBeenCalled();
       },
     );
   });

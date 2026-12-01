@@ -40,28 +40,11 @@ export class ErrorHandlerService {
       return false;
     }
 
-    this.replaceCurrentPageWith(`/error/${code}`);
+    this.luigiCoreService
+      .navigation()
+      .withOptions({ preventHistoryEntry: true })
+      .navigate(`/error/${code}`);
     return true;
-  }
-
-  private replaceCurrentPageWith(path: string) {
-    window.postMessage(
-      {
-        msg: 'luigi.navigation.open',
-        params: {
-          link: path,
-          relative: false,
-          preserveView: false,
-          nodeParams: {},
-          errorSkipNavigation: false,
-          fromContext: null,
-          fromParent: false,
-          fromClosestContext: false,
-          preventHistoryEntry: true,
-        },
-      },
-      window.location.origin,
-    );
   }
 
   private isUnauthorizedAccess(error: any): boolean {
