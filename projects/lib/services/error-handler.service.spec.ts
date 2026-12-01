@@ -106,6 +106,39 @@ describe('ErrorHandlerService', () => {
     });
   });
 
+  describe('navigateToErrorPageIfForbidden', () => {
+    it('replaces the current page with the 403 error page', () => {
+      expect(service.navigateToErrorPageIfForbidden(403)).toBe(true);
+
+      expect(postMessageSpy).toHaveBeenCalledExactlyOnceWith(
+        {
+          msg: 'luigi.navigation.open',
+          params: {
+            link: '/error/403',
+            relative: false,
+            preserveView: false,
+            nodeParams: {},
+            errorSkipNavigation: false,
+            fromContext: null,
+            fromParent: false,
+            fromClosestContext: false,
+            preventHistoryEntry: true,
+          },
+        },
+        window.location.origin,
+      );
+    });
+
+    it.each([undefined, 401, 404, 422, 500, 503])(
+      'stays on the page for %s',
+      (code) => {
+        expect(service.navigateToErrorPageIfForbidden(code)).toBe(false);
+
+        expect(postMessageSpy).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe('errorCode', () => {
     it.each([
       ['forbidden', 'Access is forbidden'],
