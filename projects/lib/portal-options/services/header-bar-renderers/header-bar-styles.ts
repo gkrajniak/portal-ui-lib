@@ -14,6 +14,17 @@ const styles = `
   box-shadow: var(--sapContent_HeaderShadow);
 }
 
+.vega .lui-breadcrumb-container:has(.pm-breadcrumbs) {
+  height: var(--luigi__breadcrumb--height) !important;
+  align-items: center;
+  padding-right: var(--sapContent_Space_S);
+  padding-left: var(--sapContent_Space_S) !important;
+}
+
+.vega .pm-breadcrumbs__list {
+  padding-left: 0;
+}
+
 .lui-breadcrumb-container > div {
   min-width: 0;
 }
