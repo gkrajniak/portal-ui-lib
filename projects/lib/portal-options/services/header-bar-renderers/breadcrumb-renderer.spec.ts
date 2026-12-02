@@ -186,14 +186,14 @@ describe('breadcrumbRenderer', () => {
 
     beforeEach(() => {
       vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-      document.body.innerHTML = '';
-      document.documentElement.style.removeProperty(
-        '--luigi__breadcrumb--height',
-      );
     });
 
     afterEach(() => {
       vi.unstubAllGlobals();
+      document.body.innerHTML = '';
+      document.documentElement.style.removeProperty(
+        '--luigi__breadcrumb--height',
+      );
     });
 
     it('moves the content below the breadcrumb bar by its measured height', () => {

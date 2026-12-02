@@ -31,6 +31,14 @@ describe('createNamespaceSelector', () => {
   };
 
   beforeEach(() => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
     onSelect = vi.fn();
     selector = createNamespaceSelector(onSelect);
     button = selector.element.querySelector(
@@ -38,6 +46,10 @@ describe('createNamespaceSelector', () => {
     )!;
     popover = selector.element.querySelector('ui5-popover');
     search = selector.element.querySelector('ui5-input');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('shows all namespaces as a view, not as a namespace', () => {
