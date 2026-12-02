@@ -34,7 +34,7 @@ describe('breadcrumbRenderer', () => {
     clickSpy = vi.fn();
   });
 
-  it('renders home as an icon, links for the parents and the current page last', () => {
+  it('renders home as an icon with its label, links for the parents and the current page last', () => {
     // when
     const nav = breadcrumbRenderer(
       container,
@@ -49,9 +49,8 @@ describe('breadcrumbRenderer', () => {
       '/home/accounts',
       '/home/accounts/account-gamma',
     ]);
-    expect(links()[0].getAttribute('aria-label')).toBe('Home');
     expect(links()[0].querySelector('.sap-icon--home')).not.toBeNull();
-    expect(links()[0].textContent).toBe('');
+    expect(links()[0].textContent).toBe('Home');
     expect(current().textContent).toBe('Http Bins');
     expect(current().getAttribute('aria-current')).toBe('page');
     expect(

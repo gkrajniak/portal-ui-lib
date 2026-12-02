@@ -58,8 +58,10 @@ const createLink = (
   });
 
   if (isHome) {
-    link.setAttribute('aria-label', item.label ?? '');
-    link.appendChild(createIcon(homeIcon, 'pm-breadcrumbs__icon'));
+    link.append(
+      createIcon(homeIcon, 'pm-breadcrumbs__icon'),
+      createLabel(item),
+    );
   } else {
     link.append(...createContent(item));
   }
@@ -75,12 +77,16 @@ const createCurrent = (item: any): HTMLElement => {
 };
 
 const createContent = (item: any): HTMLElement[] => {
+  const label = createLabel(item);
+  const marker = createMarker(item);
+  return marker ? [marker, label] : [label];
+};
+
+const createLabel = (item: any): HTMLElement => {
   const label = createElement('span', 'pm-breadcrumbs__label');
   label.textContent = item.label ?? '';
   label.title = item.label ?? '';
-
-  const marker = createMarker(item);
-  return marker ? [marker, label] : [label];
+  return label;
 };
 
 const createMarker = (item: any): HTMLElement | undefined => {
