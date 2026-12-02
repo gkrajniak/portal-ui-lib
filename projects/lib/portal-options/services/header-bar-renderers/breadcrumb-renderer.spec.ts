@@ -141,4 +141,87 @@ describe('breadcrumbRenderer', () => {
     expect(clickSpy).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
   });
+
+  describe('in the Vega layout', () => {
+    class FakeResizeObserver {
+      static callback: ResizeObserverCallback;
+      static observed = new Set<Element>();
+
+      constructor(callback: ResizeObserverCallback) {
+        FakeResizeObserver.callback = callback;
+      }
+
+      observe(target: Element) {
+        FakeResizeObserver.observed.add(target);
+      }
+
+      unobserve(target: Element) {
+        FakeResizeObserver.observed.delete(target);
+      }
+    }
+
+    const resize = (target: Element, blockSize: number) =>
+      FakeResizeObserver.callback(
+        [{ target, borderBoxSize: [{ blockSize }] } as any],
+        {} as ResizeObserver,
+      );
+
+    const breadcrumbHeight = () =>
+      document.documentElement.style.getPropertyValue(
+        '--luigi__breadcrumb--height',
+      );
+
+    const renderInBar = (layoutClass: string) => {
+      const layout = document.createElement('div');
+      layout.className = layoutClass;
+      const bar = document.createElement('div');
+      bar.className = 'lui-breadcrumb-container';
+      const rendererContainer = document.createElement('div');
+      bar.appendChild(rendererContainer);
+      layout.appendChild(bar);
+      document.body.appendChild(layout);
+      breadcrumbRenderer(rendererContainer, [home, page], clickSpy);
+      return bar;
+    };
+
+    beforeEach(() => {
+      vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+      document.body.innerHTML = '';
+      document.documentElement.style.removeProperty(
+        '--luigi__breadcrumb--height',
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('moves the content below the breadcrumb bar by its measured height', () => {
+      const bar = renderInBar('vega');
+
+      resize(bar, 82);
+
+      expect(FakeResizeObserver.observed.has(bar)).toBe(true);
+      expect(breadcrumbHeight()).toBe('82px');
+    });
+
+    it('leaves the content offset to Luigi outside the Vega layout', () => {
+      const bar = renderInBar('fd-tool-layout');
+
+      expect(FakeResizeObserver.observed.has(bar)).toBe(false);
+      expect(breadcrumbHeight()).toBe('');
+    });
+
+    it('follows only the current breadcrumb bar after Luigi replaces it', () => {
+      const previousBar = renderInBar('vega');
+      const currentBar = renderInBar('vega');
+
+      resize(currentBar, 45);
+      resize(previousBar, 0);
+
+      expect(FakeResizeObserver.observed.has(previousBar)).toBe(false);
+      expect(FakeResizeObserver.observed.has(currentBar)).toBe(true);
+      expect(breadcrumbHeight()).toBe('45px');
+    });
+  });
 });

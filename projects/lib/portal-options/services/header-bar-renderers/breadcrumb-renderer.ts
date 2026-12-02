@@ -5,6 +5,12 @@ const homeIcon = 'home';
 const separatorIcon = 'slim-arrow-right';
 const iconNamePattern = /^[a-z0-9-]+$/;
 const dynamicPathSegmentPrefix = ':';
+const breadcrumbBarSelector = '.lui-breadcrumb-container';
+const vegaLayoutSelector = '.vega';
+const breadcrumbBarHeightProperty = '--luigi__breadcrumb--height';
+
+let breadcrumbBarObserver: ResizeObserver | undefined;
+let observedBreadcrumbBar: Element | undefined;
 
 export const breadcrumbRenderer = (
   containerElement: HTMLElement,
@@ -12,6 +18,7 @@ export const breadcrumbRenderer = (
   clickHandler: (item: any) => void,
 ): HTMLElement => {
   ensureHeaderBarStyles();
+  followVegaBreadcrumbBarHeight(containerElement);
   containerElement.classList.add('pm-breadcrumbs-container');
 
   const items = nodeItems.filter((item) => !item.node?.hideFromBreadcrumb);
@@ -37,6 +44,33 @@ export const breadcrumbRenderer = (
   containerElement.appendChild(nav);
 
   return nav;
+};
+
+const followVegaBreadcrumbBarHeight = (containerElement: HTMLElement) => {
+  const breadcrumbBar = containerElement.closest(breadcrumbBarSelector);
+  if (
+    !breadcrumbBar?.closest(vegaLayoutSelector) ||
+    breadcrumbBar === observedBreadcrumbBar
+  ) {
+    return;
+  }
+
+  breadcrumbBarObserver ??= new ResizeObserver((entries) => {
+    entries
+      .filter((entry) => entry.target === observedBreadcrumbBar)
+      .forEach((entry) =>
+        document.documentElement.style.setProperty(
+          breadcrumbBarHeightProperty,
+          `${entry.borderBoxSize[0].blockSize}px`,
+        ),
+      );
+  });
+
+  if (observedBreadcrumbBar) {
+    breadcrumbBarObserver.unobserve(observedBreadcrumbBar);
+  }
+  observedBreadcrumbBar = breadcrumbBar;
+  breadcrumbBarObserver.observe(breadcrumbBar);
 };
 
 const createLink = (

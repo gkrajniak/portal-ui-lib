@@ -5,6 +5,7 @@ const styles = `
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  row-gap: var(--sapContent_Space_S);
   padding-top: 0.5rem;
   padding-right: 1rem;
   padding-bottom: 0.5rem;
@@ -15,10 +16,12 @@ const styles = `
 }
 
 .vega .lui-breadcrumb-container:has(.pm-breadcrumbs) {
-  height: var(--luigi__breadcrumb--height) !important;
+  height: auto !important;
   align-items: center;
-  padding-right: var(--sapContent_Space_S);
-  padding-left: var(--sapContent_Space_S) !important;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  row-gap: var(--sapContent_Space_S);
+  padding: 0.5rem var(--sapContent_Space_S) !important;
 }
 
 .vega .pm-breadcrumbs__list {
@@ -27,6 +30,10 @@ const styles = `
 
 .lui-breadcrumb-container > div {
   min-width: 0;
+}
+
+.lui-breadcrumb-container:has(.pm-breadcrumbs) > div:has(.pm-namespace-selector) {
+  margin-inline: auto;
 }
 
 .pm-breadcrumbs-container {
