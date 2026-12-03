@@ -13,18 +13,22 @@ export const resolveViewUrlPlaceholders = (
   const resolved = viewUrl.replace(
     viewUrlPlaceholderPattern,
     (placeholder, source: keyof ViewUrlPlaceholderSources, path: string) => {
-      const value = path
-        .trim()
-        .split('.')
-        .reduce<unknown>(
-          (current, key) =>
-            typeof current === 'object' &&
-            current !== null &&
-            Object.hasOwn(current, key)
-              ? (current as Record<string, unknown>)[key]
-              : undefined,
-          sources[source],
-        );
+      const key = path.trim();
+      const values = sources[source];
+      const value =
+        values && Object.hasOwn(values, key)
+          ? values[key]
+          : key
+              .split('.')
+              .reduce<unknown>(
+                (current, segment) =>
+                  typeof current === 'object' &&
+                  current !== null &&
+                  Object.hasOwn(current, segment)
+                    ? (current as Record<string, unknown>)[segment]
+                    : undefined,
+                values,
+              );
       if (
         (typeof value === 'string' && value.trim() !== '') ||
         typeof value === 'number' ||

@@ -136,6 +136,27 @@ function allowedPanelURL(url: URL, portalURL: URL): boolean {
   );
 }
 
+export function withResolvedPathParams(
+  nodeContext: NodeContext | Record<string, unknown> | undefined,
+  resolvedContext: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(nodeContext ?? {})
+      .filter(
+        ([key, value]) =>
+          !isPathParamPlaceholder(value) || Object.hasOwn(resolvedContext, key),
+      )
+      .map(([key, value]) => [
+        key,
+        isPathParamPlaceholder(value) ? resolvedContext[key] : value,
+      ]),
+  );
+}
+
+function isPathParamPlaceholder(value: unknown): boolean {
+  return typeof value === 'string' && value.length > 1 && value.startsWith(':');
+}
+
 export function persistentPanelTarget(
   globalContext: Record<string, unknown>,
   nodeContext?: NodeContext | Record<string, unknown>,

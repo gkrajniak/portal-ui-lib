@@ -124,6 +124,51 @@ describe('OpenPersistentPanelListener', () => {
     );
   });
 
+  it('keeps resolved path parameters over the raw requesting node context', () => {
+    panelService.currentNavigationContext.mockReturnValue({
+      accountId: 'ig-1',
+    });
+    const node = providerNode(
+      'https://provider.example.test/panel?account={context.accountId}',
+    );
+    node.context = {
+      ...node.context,
+      accountId: ':core_platform-mesh_io_accountId',
+    };
+
+    listener.onCustomMessageReceived(
+      { id: OPEN_PERSISTENT_PANEL_MESSAGE },
+      undefined,
+      node,
+    );
+
+    expect(panelService.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://provider.example.test/panel?account=ig-1',
+      }),
+      expect.objectContaining({ account: 'ig-1' }),
+    );
+  });
+
+  it('resolves node param names that contain dots', () => {
+    searchParams = { '~ui.tab': 'logs' };
+
+    listener.onCustomMessageReceived(
+      { id: OPEN_PERSISTENT_PANEL_MESSAGE },
+      undefined,
+      providerNode(
+        'https://provider.example.test/panel?tab={nodeParams.ui.tab}',
+      ),
+    );
+
+    expect(panelService.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://provider.example.test/panel?tab=logs',
+      }),
+      expect.anything(),
+    );
+  });
+
   it.each([
     ['a custom', '_', { _tab: 'logs', '~tab': 'ignored' }],
     ['an empty', false, { tab: 'logs' }],

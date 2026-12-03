@@ -4,6 +4,7 @@ import {
   mergePersistentPanelTargets,
   parsePersistentPanelConfig,
   persistentPanelTarget,
+  withResolvedPathParams,
 } from './persistent-panel.types';
 import { Injectable, inject } from '@angular/core';
 import {
@@ -27,22 +28,26 @@ export class OpenPersistentPanelListener implements CustomMessageListener {
     microFrontendNode: { context?: NodeContext; viewUrl?: string } | undefined,
   ): void {
     const globalContext = this.luigiCoreService.getGlobalContext();
+    const navigationContext = {
+      ...globalContext,
+      ...this.persistentPanelService.currentNavigationContext(),
+    };
+    const nodeContext = withResolvedPathParams(
+      microFrontendNode?.context,
+      navigationContext,
+    );
     const config = parsePersistentPanelConfig(
       customMessage as { id: string },
       microFrontendNode,
       new URL(document.baseURI).origin,
       {
-        context: {
-          ...globalContext,
-          ...this.persistentPanelService.currentNavigationContext(),
-          ...microFrontendNode?.context,
-        },
+        context: { ...navigationContext, ...nodeContext },
         nodeParams: this.currentNodeParams(),
       },
     );
     const target = mergePersistentPanelTargets(
       this.persistentPanelService.currentTarget(),
-      persistentPanelTarget(globalContext, microFrontendNode?.context),
+      persistentPanelTarget(globalContext, nodeContext),
     );
     this.persistentPanelService.open(config, target);
   }

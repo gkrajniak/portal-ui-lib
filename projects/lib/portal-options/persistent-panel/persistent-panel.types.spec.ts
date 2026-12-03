@@ -3,6 +3,7 @@ import {
   mergePersistentPanelTargets,
   parsePersistentPanelConfig,
   persistentPanelTarget,
+  withResolvedPathParams,
 } from './persistent-panel.types';
 
 const trustedNode = (viewUrl: string) => ({
@@ -426,5 +427,45 @@ describe('persistent provider panel contract', () => {
         { organization: 'org-b' },
       ),
     ).toEqual({ organization: 'org-b' });
+  });
+});
+
+describe('withResolvedPathParams', () => {
+  it('replaces path parameter placeholders with the resolved values', () => {
+    expect(
+      withResolvedPathParams(
+        {
+          accountId: ':core_platform-mesh_io_accountId',
+          persistentPanel: { id: 'provider.tools' },
+          kcpPath: 'root:orgs:showroom:ig-1',
+        },
+        { accountId: 'ig-1' },
+      ),
+    ).toEqual({
+      accountId: 'ig-1',
+      persistentPanel: { id: 'provider.tools' },
+      kcpPath: 'root:orgs:showroom:ig-1',
+    });
+  });
+
+  it('leaves out placeholders without a resolved value', () => {
+    expect(
+      withResolvedPathParams(
+        { accountId: ':core_platform-mesh_io_accountId', label: 'Account' },
+        {},
+      ),
+    ).toEqual({ label: 'Account' });
+  });
+
+  it('keeps values that are not path parameter placeholders', () => {
+    expect(
+      withResolvedPathParams({ separator: ':', id: 'a:b' }, { separator: '/' }),
+    ).toEqual({ separator: ':', id: 'a:b' });
+  });
+
+  it('returns an empty context for a node without context', () => {
+    expect(withResolvedPathParams(undefined, { accountId: 'ig-1' })).toEqual(
+      {},
+    );
   });
 });

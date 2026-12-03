@@ -29,6 +29,14 @@ describe('resolveViewUrlPlaceholders', () => {
     ).toBe('/panel/ig-1/ig-2');
   });
 
+  it('resolves a key containing dots before traversing nested keys', () => {
+    expect(
+      resolveViewUrlPlaceholders('/panel?tab={nodeParams.ui.tab}', {
+        nodeParams: { 'ui.tab': 'logs', ui: { tab: 'nested' } },
+      }),
+    ).toBe('/panel?tab=logs');
+  });
+
   it('converts number and boolean values to strings', () => {
     expect(
       resolveViewUrlPlaceholders(
